@@ -1,0 +1,108 @@
+@import 'tailwindcss';
+
+/* Локальное подключение Inter, чтобы не зависеть от внешних CDN. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: local('Inter'), url('/fonts/Inter-Variable.woff2') format('woff2');
+}
+
+/* Глобальные цветовые токены проекта (Tailwind v4 theme variables). */
+@theme {
+  --color-brand-50: #e9f6f3;
+  --color-brand-300: #bfe4da;
+  --color-brand-600: #4ea988;
+  --color-brand-700: #3f9279;
+  --color-brand-900: #000000;
+  --color-slate-50: #fafafa;
+  --color-slate-100: #f3f3f3;
+  --color-slate-200: #e8e8e8;
+  --color-slate-300: #d7d7d7;
+  --color-slate-400: #b2b2b2;
+  --color-slate-500: #969696;
+  --color-slate-600: #707070;
+  --color-slate-700: #4f4f4f;
+  --color-slate-800: #2f2f2f;
+  --color-slate-900: #111111;
+  --color-slate-950: #000000;
+  --color-red-400: #de655a;
+  --color-red-600: #de655a;
+}
+
+/* Базовые переменные и типографика приложения. */
+:root {
+  --surface-bg: #fafafa;
+  font-family: Inter, 'Segoe UI', sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Минимальный reset для body. */
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--surface-bg);
+  color: #111111;
+}
+
+/* Набор анимаций для модалки и overlay. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes zoom-out {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+/* Utility-классы под анимации (Tailwind v4 @utility). */
+@utility animate-fade-in {
+  animation: fade-in 180ms ease-out;
+}
+
+@utility animate-fade-out {
+  animation: fade-out 160ms ease-in;
+}
+
+@utility animate-zoom-in {
+  animation: zoom-in 200ms ease-out;
+}
+
+@utility animate-zoom-out {
+  animation: zoom-out 170ms ease-in;
+}
