@@ -2,118 +2,69 @@ import { isAxiosError } from 'axios'
 
 import { axiosInstance } from '@/shared/api/httpClient'
 
+// Модель щита, которую использует UI конфигуратора.
 export interface Shield {
   id: string
   name: string
 }
 
+// Payload для сохранения шага "О проекте".
 export interface SaveProjectPayload {
   activeShieldId: string
   equipmentClass: 'basic' | 'standard' | 'optimal'
   projectName: string
 }
 
-// Общий ключ кеша для списка щитов.
-// Используем один и тот же ключ в useQuery и invalidateQueries.
+// Ключ кэша React Query для списка щитов.
 export const SHIELDS_QUERY_KEY = ['configurator', 'shields'] as const
 
+// Резервный список щитов, если endpoint пока не реализован на backend.
 const FALLBACK_SHIELDS: Shield[] = [
   { id: 'shield-1', name: 'Вводной щит' },
   { id: 'shield-2', name: 'Щит квартиры' },
   { id: 'shield-3', name: 'Щит освещения' },
 ]
 
-function isShield(value: unknown): value is Shield {
-  if (!value || typeof value !== 'object') {
-    return false
-  }
+// Поддерживаем разные варианты формы ответа API.
+type ShieldsResponse = Shield[] | { data: Shield[] } | { items: Shield[] } | { shields: Shield[] }
 
-  const candidate = value as { id?: unknown; name?: unknown }
-  return typeof candidate.id === 'string' && typeof candidate.name === 'string'
-}
-
-function pickShieldsFromPayload(payload: unknown): Shield[] | null {
-  if (Array.isArray(payload)) {
-    return payload.filter(isShield)
-  }
-
-  if (!payload || typeof payload !== 'object') {
-    return null
-  }
-
-  const wrappedPayload = payload as {
-    data?: unknown
-    items?: unknown
-    shields?: unknown
-  }
-
-  const possibleArrayPayload = [
-    wrappedPayload.shields,
-    wrappedPayload.items,
-    wrappedPayload.data,
-  ]
-
-  for (const candidate of possibleArrayPayload) {
-    if (Array.isArray(candidate)) {
-      return candidate.filter(isShield)
-    }
-  }
-
-  return null
-}
-
+// Определяет ситуацию "endpoint отсутствует" (HTTP 404).
 function isEndpointMissing(error: unknown) {
-  // В foundation-режиме отсутствие endpoint ожидаемо,
-  // поэтому именно 404 используем как условие fallback.
   return isAxiosError(error) && error.response?.status === 404
 }
 
-function delay(ms: number) {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms)
-  })
+// Нормализует payload к единому виду Shield[].
+function unwrapShields(payload: ShieldsResponse): Shield[] {
+  if (Array.isArray(payload)) {
+    return payload
+  }
+
+  if ('shields' in payload) {
+    return payload.shields
+  }
+
+  if ('items' in payload) {
+    return payload.items
+  }
+
+  return payload.data
 }
 
-/*
-Карточка: getShields
-Что делает: получает список щитов из API; если endpoint ещё не готов (404), возвращает fallback-данные.
-Почему так: foundation должен работать даже при неполной серверной реализации.
-Где используется: useQuery в ConfiguratorPage.
-*/
-// Получение списка щитов.
-// Если endpoint отсутствует в foundation-режиме, используем fallback.
-// Для остальных ошибок отдаём исключение в React Query.
-export async function getShields() {
+// Запрашивает список щитов; при 404 отдаёт fallback для локальной разработки.
+export async function getShields(): Promise<Shield[]> {
   try {
-    const { data } = await axiosInstance.get<unknown>('/configurator/shields')
-    const normalizedShields = pickShieldsFromPayload(data)
-
-    if (normalizedShields) {
-      return normalizedShields
-    }
-
-    // Если формат ответа неизвестен, в демо-режиме отдаём fallback.
-    return FALLBACK_SHIELDS
+    const { data } = await axiosInstance.get<ShieldsResponse>('/configurator/shields')
+    return unwrapShields(data)
   } catch (error) {
     if (isEndpointMissing(error)) {
       return FALLBACK_SHIELDS
     }
 
-    // Любые "настоящие" сетевые ошибки отдаём наружу в useQuery.isError.
     throw error
   }
 }
 
-/*
-Карточка: saveProjectStep
-Что делает: сохраняет шаг проекта в API; при 404 использует fallback-успех для demo-потока.
-Почему так: даёт стабильный UX на раннем этапе, но реальные ошибки (не 404) не скрывает.
-Где используется: useMutation в ConfiguratorPage.
-*/
-// Сохранение параметров шага.
-// При отсутствии endpoint в foundation-режиме используем fallback.
-// Все остальные ошибки пробрасываем вверх, чтобы React Query
-// показывал onError и позволял обработать сбой в UI.
+// Сохраняет первый шаг проекта; при 404 имитирует успешный результат через fallback.
 export async function saveProjectStep(payload: SaveProjectPayload) {
   try {
     await axiosInstance.post('/configurator/project/step-1', payload)
@@ -123,7 +74,6 @@ export async function saveProjectStep(payload: SaveProjectPayload) {
       throw error
     }
 
-    await delay(400)
     return { source: 'fallback' as const, success: true }
   }
 }

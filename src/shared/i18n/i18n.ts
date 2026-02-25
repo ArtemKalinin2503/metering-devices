@@ -5,32 +5,24 @@ import { type AppLanguage, translations } from '@/shared/i18n/translations'
 
 const LANGUAGE_STORAGE_KEY = 'mk_language'
 const FALLBACK_LANGUAGE: AppLanguage = 'ru'
-const AVAILABLE_LANGUAGES: AppLanguage[] = ['ru', 'en']
+const AVAILABLE_LANGUAGES = new Set<AppLanguage>(['ru', 'en'])
 
-// Определяем язык при старте:
-// 1) читаем сохранённый язык из localStorage,
-// 2) если его нет/он невалиден — используем fallback.
-function getInitialLanguage(): AppLanguage {
-  if (typeof window === 'undefined') {
-    return FALLBACK_LANGUAGE
+function toLanguage(value: string | null): AppLanguage | null {
+  if (!value) {
+    return null
   }
 
-  const savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY)
-
-  if (savedLanguage && AVAILABLE_LANGUAGES.includes(savedLanguage as AppLanguage)) {
-    return savedLanguage as AppLanguage
-  }
-
-  return FALLBACK_LANGUAGE
+  return AVAILABLE_LANGUAGES.has(value as AppLanguage) ? (value as AppLanguage) : null
 }
 
-// Инициализация i18next и подключение react-i18next.
+const storedLanguage = typeof window === 'undefined' ? null : localStorage.getItem(LANGUAGE_STORAGE_KEY)
+
 void i18n.use(initReactI18next).init({
   fallbackLng: FALLBACK_LANGUAGE,
   interpolation: {
     escapeValue: false,
   },
-  lng: getInitialLanguage(),
+  lng: toLanguage(storedLanguage) ?? FALLBACK_LANGUAGE,
   resources: {
     en: { translation: translations.en },
     ru: { translation: translations.ru },
@@ -39,7 +31,6 @@ void i18n.use(initReactI18next).init({
 })
 
 if (typeof window !== 'undefined') {
-  // Сохраняем выбранный язык между сессиями.
   i18n.on('languageChanged', (lng) => {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, lng)
   })

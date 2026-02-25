@@ -5,7 +5,6 @@ import type { UseRegisterFlowResult } from '@/pages/auth/hooks/useRegisterFlow'
 import { Button } from '@/shared/ui/Button'
 import { Checkbox } from '@/shared/ui/Checkbox'
 import { Input } from '@/shared/ui/Input'
-
 interface AuthRegisterFlowProps {
   flow: UseRegisterFlowResult
   onOpenAgreement: () => void
@@ -25,11 +24,13 @@ export function AuthRegisterFlow({
 }: AuthRegisterFlowProps) {
   return (
     <div className="space-y-4">
+      {/* Общий индикатор и заголовок текущего шага. */}
       <div className="inline-flex items-center rounded-lg bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
         {t('auth.registerFlow.stepCounter', { step: flow.registerStep })}
       </div>
       <h2 className="text-xl font-semibold text-slate-900">{flow.registerStepTitle}</h2>
 
+      {/* Шаг 1: персональные данные пользователя. */}
       {flow.registerStep === 1 ? (
         <form className="space-y-4" onSubmit={flow.onRegisterStepOneSubmit}>
           <Input
@@ -69,6 +70,7 @@ export function AuthRegisterFlow({
         </form>
       ) : null}
 
+      {/* Шаг 2: контакт и подтверждение кода. */}
       {flow.registerStep === 2 ? (
         <form className="space-y-4" onSubmit={flow.onRegisterStepTwoSubmit}>
           <Input
@@ -79,6 +81,7 @@ export function AuthRegisterFlow({
             {...flow.registerStepTwoForm.register('contact')}
           />
 
+          {/* Поле кода и подсказка показываются только после "отправки" кода. */}
           {flow.isCodeSent ? (
             <>
               <Input
@@ -108,6 +111,7 @@ export function AuthRegisterFlow({
             ) : null}
           </div>
 
+          {/* Блок повторной отправки кода с таймером блокировки кнопки. */}
           {flow.isCodeSent ? (
             <div className="flex items-center gap-2 text-sm">
               <Button disabled={flow.resendInSeconds > 0} onClick={flow.resendCode} type="button" variant="ghost">
@@ -121,6 +125,7 @@ export function AuthRegisterFlow({
         </form>
       ) : null}
 
+      {/* Шаг 3: установка пароля и юридические согласия. */}
       {flow.registerStep === 3 ? (
         <form className="space-y-4" onSubmit={onRegisterStepThreeSubmit}>
           <Input
@@ -162,6 +167,7 @@ export function AuthRegisterFlow({
             }
           />
 
+          {/* Ссылки на документы, которые подтверждаются чекбоксами. */}
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <Button onClick={onOpenAgreement} type="button" variant="ghost">
               {t('auth.registerFlow.actions.openAgreement')}

@@ -1,18 +1,16 @@
 import type { TFunction } from 'i18next'
 import { z } from 'zod'
 
+// Шаги мастера регистрации.
 export type RegisterStep = 1 | 2 | 3
+
+// Тип юридического документа для модального окна.
 export type LegalDocument = 'agreement' | 'policy' | null
 
-// Таймаут повторной отправки кода подтверждения (по ТЗ — 1 минута).
+// Задержка перед повторной отправкой кода.
 export const RESEND_TIMEOUT_SECONDS = 60
 
-/*
-Карточка: buildLoginPayload
-Что делает: нормализует введённый контакт и формирует payload для login API (email или phone).
-Почему так: backend ожидает разные поля для разных типов логина, а UI даёт одно поле ввода.
-Где используется: /Users/artem.kalinin2503/Desktop/metering-devices/src/pages/AuthPage.tsx
-*/
+// Нормализует логин и формирует payload под backend (email или phone).
 export function buildLoginPayload(contact: string, password: string) {
   const normalizedContact = contact.trim()
 
@@ -35,6 +33,7 @@ export function buildLoginPayload(contact: string, password: string) {
   }
 }
 
+// Валидирует поле контакта: email или телефон в международном формате.
 export function createContactSchema(t: TFunction) {
   return z
     .string()
@@ -44,6 +43,7 @@ export function createContactSchema(t: TFunction) {
     })
 }
 
+// Валидирует пароль по минимальной длине и допустимым символам.
 export function createPasswordSchema(t: TFunction) {
   return z
     .string()
@@ -51,6 +51,7 @@ export function createPasswordSchema(t: TFunction) {
     .regex(/^[A-Za-z0-9!@#$%^&*()_\-=+.]+$/, t('auth.validation.passwordPattern'))
 }
 
+// Схема формы логина.
 export function createLoginFormSchema(t: TFunction) {
   return z.object({
     contact: createContactSchema(t),
@@ -58,6 +59,7 @@ export function createLoginFormSchema(t: TFunction) {
   })
 }
 
+// Схема шага 1 регистрации: ФИО и компания.
 export function createRegisterStepOneSchema(t: TFunction) {
   return z.object({
     company: z.string().trim().optional(),
@@ -67,6 +69,7 @@ export function createRegisterStepOneSchema(t: TFunction) {
   })
 }
 
+// Схема шага 2 регистрации: контакт и код подтверждения.
 export function createRegisterStepTwoSchema(t: TFunction) {
   return z.object({
     contact: createContactSchema(t),
@@ -74,6 +77,7 @@ export function createRegisterStepTwoSchema(t: TFunction) {
   })
 }
 
+// Схема шага 3 регистрации: пароль и обязательные согласия.
 export function createRegisterStepThreeSchema(t: TFunction) {
   return z
     .object({
@@ -83,6 +87,7 @@ export function createRegisterStepThreeSchema(t: TFunction) {
       termsAccepted: z.boolean(),
     })
     .superRefine((values, context) => {
+      // Проверка совпадения пароля и подтверждения.
       if (values.password !== values.passwordConfirmation) {
         context.addIssue({
           code: 'custom',
@@ -91,6 +96,7 @@ export function createRegisterStepThreeSchema(t: TFunction) {
         })
       }
 
+      // Согласие с условиями обязательно.
       if (!values.termsAccepted) {
         context.addIssue({
           code: 'custom',
@@ -99,6 +105,7 @@ export function createRegisterStepThreeSchema(t: TFunction) {
         })
       }
 
+      // Согласие с политикой обязательно.
       if (!values.policyAccepted) {
         context.addIssue({
           code: 'custom',
@@ -109,6 +116,7 @@ export function createRegisterStepThreeSchema(t: TFunction) {
     })
 }
 
+// Типы значений форм, выведенные из zod-схем.
 export type LoginFormValues = z.infer<ReturnType<typeof createLoginFormSchema>>
 export type RegisterStepOneValues = z.infer<ReturnType<typeof createRegisterStepOneSchema>>
 export type RegisterStepTwoValues = z.infer<ReturnType<typeof createRegisterStepTwoSchema>>

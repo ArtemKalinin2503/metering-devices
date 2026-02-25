@@ -70,9 +70,6 @@ export function ConfiguratorProjectForm({
         <Button loading={isSavePending} type="submit">
           {t('configurator.actions.save')}
         </Button>
-        <Button type="button" variant="outline">
-          {t('configurator.actions.cancel')}
-        </Button>
         {saveFeedback ? (
           <span className={isSaveError ? 'text-sm font-medium text-red-600' : 'text-sm font-medium text-emerald-700'}>
             {saveFeedback}

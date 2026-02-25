@@ -4,7 +4,6 @@ import { type ButtonHTMLAttributes } from 'react'
 
 import { cn } from '@/shared/lib/cn'
 
-// Система вариантов кнопки (variant + size) через cva.
 const buttonVariants = cva(
   'inline-flex items-center justify-center gap-2 rounded-xl px-4 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:pointer-events-none disabled:opacity-50',
   {
@@ -34,10 +33,6 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
     loading?: boolean
   }
 
-// Базовая кнопка UI-kit:
-// - поддерживает варианты оформления и размеров,
-// - может рендериться как дочерний элемент (asChild),
-// - умеет показывать индикатор загрузки.
 export function Button({ asChild = false, className, loading, size, variant, children, ...props }: ButtonProps) {
   const Comp = asChild ? Slot : 'button'
 

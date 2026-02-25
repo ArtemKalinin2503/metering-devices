@@ -2,8 +2,6 @@ import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react'
 
 import { cn } from '@/shared/lib/cn'
 
-// Переиспользуемое поле ввода:
-// label/hint/error/rightAdornment унифицируют вид полей в формах.
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string
   hint?: string

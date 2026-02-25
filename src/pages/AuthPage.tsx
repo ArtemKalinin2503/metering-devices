@@ -14,12 +14,6 @@ import { buildLoginPayload, createLoginFormSchema, type LegalDocument, type Logi
 import { useTranslate } from '@/shared/i18n/useTranslate'
 import { Button } from '@/shared/ui/Button'
 
-/*
-Карточка: AuthPage
-Что делает: связывает auth-состояние RTK, login-form и registration-flow в единый экран авторизации.
-Почему так: page выступает оркестратором, а подробная UI/flow-логика вынесена в компоненты и hook.
-Где используется: /Users/artem.kalinin2503/Desktop/metering-devices/src/app/router/AppRouter.tsx
-*/
 export function AuthPage() {
   const dispatch = useAppDispatch()
   const { accessToken, error: authError, mode, status } = useAppSelector((state) => state.auth)
@@ -42,12 +36,11 @@ export function AuthPage() {
   function switchAuthMode(nextMode: 'login' | 'register') {
     dispatch(setAuthMode(nextMode))
 
-    if (nextMode === 'register') {
+    if (nextMode === 'login') {
+      registerFlow.resetRegisterFlow()
+    } else {
       setRegisterSuccessMessage(null)
-      return
     }
-
-    registerFlow.resetRegisterFlow()
   }
 
   const onLoginSubmit = loginForm.handleSubmit(async (values) => {

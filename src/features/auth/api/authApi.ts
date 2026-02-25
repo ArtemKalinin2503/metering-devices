@@ -1,17 +1,8 @@
 import { axiosInstance } from '@/shared/api/httpClient'
-
 export interface LoginRequest {
   email?: string
   phone?: string
   password: string
-}
-
-export interface AuthUser {
-  id: string
-  firstName?: string
-  lastName?: string
-  email?: string
-  phone?: string
 }
 
 export interface LoginResponse {
@@ -19,16 +10,16 @@ export interface LoginResponse {
   refreshToken?: string
 }
 
-// API-методы авторизации.
-// Здесь только сетевые вызовы; бизнес-логика (dispatch/storage/errors)
-// остаётся в RTK thunks.
+// Набор методов авторизации.
 export const authApi = {
+  // Выполняет вход и возвращает пару токенов.
   async login(payload: LoginRequest) {
     const { data } = await axiosInstance.post<LoginResponse>('/auth/login', payload)
     return data
   },
 
+  // Выполняет выход; refresh token передаём, если он есть.
   async logout(refreshToken?: string | null) {
-    await axiosInstance.post('/auth/logout', refreshToken ? { refreshToken } : {})
+    await axiosInstance.post('/auth/logout', refreshToken ? { refreshToken } : undefined)
   },
 }

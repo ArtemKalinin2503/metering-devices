@@ -2,7 +2,6 @@ import * as CheckboxPrimitive from '@radix-ui/react-checkbox'
 
 import { cn } from '@/shared/lib/cn'
 
-// Обёртка над Radix Checkbox с единым проектным стилем и ошибками валидации.
 interface CheckboxProps extends CheckboxPrimitive.CheckboxProps {
   id: string
   label: string

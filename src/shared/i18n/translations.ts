@@ -1,5 +1,3 @@
-// Словари переводов приложения (RU/EN).
-// Ключи группируются по зонам интерфейса: app/auth/configurator.
 export const translations = {
   ru: {
     app: {
@@ -123,7 +121,6 @@ export const translations = {
     },
     configurator: {
       shieldsTitle: 'Щиты проекта',
-      addShield: '+ Добавить',
       loadingShields: 'Загрузка списка щитов...',
       loadingShieldsError: 'Не удалось загрузить список щитов',
       stepTitle: 'Шаг 1: О проекте',
@@ -140,7 +137,6 @@ export const translations = {
       },
       actions: {
         save: 'Сохранить',
-        cancel: 'Отменить',
       },
       saveSuccess: 'Изменения сохранены',
       saveError: 'Не удалось сохранить изменения',
@@ -269,7 +265,6 @@ export const translations = {
     },
     configurator: {
       shieldsTitle: 'Project panels',
-      addShield: '+ Add panel',
       loadingShields: 'Loading panel list...',
       loadingShieldsError: 'Failed to load panel list',
       stepTitle: 'Step 1: About project',
@@ -286,7 +281,6 @@ export const translations = {
       },
       actions: {
         save: 'Save',
-        cancel: 'Cancel',
       },
       saveSuccess: 'Changes saved',
       saveError: 'Failed to save changes',

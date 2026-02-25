@@ -2,14 +2,11 @@ import type { SVGProps } from 'react'
 
 import { cn } from '@/shared/lib/cn'
 
-// Базовый тип пропсов для иконок приложения.
 export interface AppIconProps extends SVGProps<SVGSVGElement> {
   size?: number
   title?: string
 }
 
-// Иконка бренда Metering Devices.
-// title делает иконку доступной для скринридеров (если это не декоративный элемент).
 export function MeteringLogoIcon({ className, size = 22, title = 'Metering Devices', ...props }: AppIconProps) {
   const isDecorative = !title
 

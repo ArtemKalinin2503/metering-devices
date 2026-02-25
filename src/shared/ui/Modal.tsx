@@ -1,10 +1,6 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { type ReactNode } from 'react'
 
-import { cn } from '@/shared/lib/cn'
-
-// Универсальная модалка на основе Radix Dialog.
-// Используется для сервисных документов и любых всплывающих окон.
 interface ModalProps {
   children: ReactNode
   description?: string
@@ -21,9 +17,7 @@ export function Modal({ children, description, footer, onOpenChange, open, title
         <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-slate-950/45 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
 
         <DialogPrimitive.Content
-          className={cn(
-            'fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 origin-center rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl outline-none data-[state=closed]:animate-zoom-out data-[state=open]:animate-zoom-in sm:p-6',
-          )}
+          className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 origin-center rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl outline-none data-[state=closed]:animate-zoom-out data-[state=open]:animate-zoom-in sm:p-6"
         >
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>

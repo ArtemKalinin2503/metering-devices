@@ -1,62 +1,70 @@
+// Ключи токенов в localStorage.
 const ACCESS_TOKEN_KEY = 'mk_access_token'
 const REFRESH_TOKEN_KEY = 'mk_refresh_token'
 
-// Получение access token из localStorage.
-// Проверка typeof window нужна для совместимости с SSR-средами.
+// Проверка браузерного окружения (защита от SSR/тестов без window).
+function canUseStorage() {
+  return typeof window !== 'undefined'
+}
+
+// Безопасно читает значение из localStorage.
+function getStoredValue(key: string) {
+  if (!canUseStorage()) {
+    return null
+  }
+
+  return localStorage.getItem(key)
+}
+
+// Безопасно записывает значение в localStorage.
+function setStoredValue(key: string, value: string) {
+  if (!canUseStorage()) {
+    return
+  }
+
+  localStorage.setItem(key, value)
+}
+
+// Безопасно удаляет значение из localStorage.
+function removeStoredValue(key: string) {
+  if (!canUseStorage()) {
+    return
+  }
+
+  localStorage.removeItem(key)
+}
+
+// Возвращает текущий access token.
 export function getAccessToken() {
-  if (typeof window === 'undefined') {
-    return null
-  }
-
-  return localStorage.getItem(ACCESS_TOKEN_KEY)
+  return getStoredValue(ACCESS_TOKEN_KEY)
 }
 
-// Сохранение access token после входа/refresh.
+// Сохраняет access token.
 export function setAccessToken(token: string) {
-  if (typeof window === 'undefined') {
-    return
-  }
-
-  localStorage.setItem(ACCESS_TOKEN_KEY, token)
+  setStoredValue(ACCESS_TOKEN_KEY, token)
 }
 
-// Удаление access token при логауте или протухшей сессии.
+// Удаляет access token.
 export function clearAccessToken() {
-  if (typeof window === 'undefined') {
-    return
-  }
-
-  localStorage.removeItem(ACCESS_TOKEN_KEY)
+  removeStoredValue(ACCESS_TOKEN_KEY)
 }
 
-// Получение refresh token из localStorage.
+// Возвращает текущий refresh token.
 export function getRefreshToken() {
-  if (typeof window === 'undefined') {
-    return null
-  }
-
-  return localStorage.getItem(REFRESH_TOKEN_KEY)
+  return getStoredValue(REFRESH_TOKEN_KEY)
 }
 
-// Сохранение refresh token после входа/refresh.
+// Сохраняет refresh token.
 export function setRefreshToken(token: string) {
-  if (typeof window === 'undefined') {
-    return
-  }
-
-  localStorage.setItem(REFRESH_TOKEN_KEY, token)
+  setStoredValue(REFRESH_TOKEN_KEY, token)
 }
 
-// Удаление refresh token.
+// Удаляет refresh token.
 export function clearRefreshToken() {
-  if (typeof window === 'undefined') {
-    return
-  }
-
-  localStorage.removeItem(REFRESH_TOKEN_KEY)
+  removeStoredValue(REFRESH_TOKEN_KEY)
 }
 
-// Полная очистка токенов.
+// Полностью очищает auth-сессию в storage.
 export function clearAuthTokens() {
   clearAccessToken()
   clearRefreshToken()

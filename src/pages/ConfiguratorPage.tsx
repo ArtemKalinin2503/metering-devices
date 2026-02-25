@@ -3,12 +3,6 @@ import { ConfiguratorShieldsSidebar } from '@/pages/configurator/components/Conf
 import { useConfiguratorFlow } from '@/pages/configurator/hooks/useConfiguratorFlow'
 import { useTranslate } from '@/shared/i18n/useTranslate'
 
-/*
-Карточка: ConfiguratorPage
-Что делает: собирает экран шага "О проекте" из изолированных блоков (sidebar + form).
-Почему так: page остаётся тонкой, а логика и UI-детали вынесены в hook и подкомпоненты.
-Где используется: /Users/artem.kalinin2503/Desktop/metering-devices/src/app/router/AppRouter.tsx
-*/
 export function ConfiguratorPage() {
   const { t } = useTranslate()
   const flow = useConfiguratorFlow(t)

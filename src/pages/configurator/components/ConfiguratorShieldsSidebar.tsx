@@ -1,7 +1,6 @@
 import type { TFunction } from 'i18next'
 
 import type { Shield } from '@/features/configurator/api/configuratorApi'
-import { Button } from '@/shared/ui/Button'
 
 interface ConfiguratorShieldsSidebarProps {
   activeShieldId: string
@@ -22,11 +21,8 @@ export function ConfiguratorShieldsSidebar({
 }: ConfiguratorShieldsSidebarProps) {
   return (
     <aside className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4">
         <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-500">{t('configurator.shieldsTitle')}</h2>
-        <Button size="sm" variant="ghost">
-          {t('configurator.addShield')}
-        </Button>
       </div>
 
       {isLoading ? <p className="text-sm text-slate-500">{t('configurator.loadingShields')}</p> : null}

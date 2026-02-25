@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import { AxiosError } from 'axios'
 
-import { authApi, type AuthUser, type LoginRequest } from '@/features/auth/api/authApi'
+import { authApi, type LoginRequest, type LoginResponse } from '@/features/auth/api/authApi'
 import {
   clearAuthTokens,
   clearRefreshToken,
@@ -11,7 +11,10 @@ import {
   setRefreshToken,
 } from '@/shared/api/authStorage'
 
+// Режимы экрана авторизации.
 export type AuthMode = 'login' | 'register'
+
+// Текущий статус auth-процесса в UI.
 type AuthStatus = 'idle' | 'loading' | 'authenticated' | 'error'
 
 interface AuthState {
@@ -19,35 +22,27 @@ interface AuthState {
   error: string | null
   mode: AuthMode
   status: AuthStatus
-  user: AuthUser | null
 }
 
-/*
-Карточка: initialState (auth)
-Что делает: восстанавливает accessToken из localStorage и задаёт стартовый статус auth.
-Почему так: после перезагрузки страницы пользователь не должен мгновенно разлогиниваться.
-Где используется: createSlice({ initialState }).
-*/
-// При старте приложения пробуем восстановить сессию из localStorage.
+// Токен из localStorage.
 const initialToken = getAccessToken()
 
+// Начальное состояние slice.
 const initialState: AuthState = {
   accessToken: initialToken,
   error: null,
   mode: 'login',
   status: initialToken ? 'authenticated' : 'idle',
-  user: null,
 }
 
-/*
-Карточка: loginThunk
-Что делает: выполняет login-запрос, сохраняет токены и возвращает данные авторизации.
-Почему так: асинхронную сетевую логику держим в thunk, а не внутри компонентов.
-Где используется: AuthPage -> dispatch(loginThunk(...)).
-*/
-// AsyncThunk для входа:
-// делает запрос в API и сохраняет access/refresh токены в storage.
-export const loginThunk = createAsyncThunk(
+// Достаёт сообщение об ошибке от backend (если есть), иначе использует fallback.
+function getErrorMessage(error: unknown, fallback: string) {
+  const axiosError = error as AxiosError<{ message?: string }>
+  return axiosError.response?.data?.message ?? fallback
+}
+
+// Thunk логина: запрос токенов + запись их в storage.
+export const loginThunk = createAsyncThunk<LoginResponse, LoginRequest, { rejectValue: string }>(
   'auth/login',
   async (payload: LoginRequest, { rejectWithValue }) => {
     try {
@@ -60,91 +55,73 @@ export const loginThunk = createAsyncThunk(
       }
       return response
     } catch (error) {
-      const axiosError = error as AxiosError<{ message?: string }>
-      return rejectWithValue(axiosError.response?.data?.message ?? 'Ошибка авторизации')
+      return rejectWithValue(getErrorMessage(error, 'Ошибка авторизации'))
     }
   },
 )
 
-/*
-Карточка: logoutThunk
-Что делает: отправляет logout на сервер и завершает текущую сессию.
-Почему так: сервер должен знать о завершении refresh-сессии, даже если клиент потом очищает токены локально.
-Где используется: AppRouter/AuthPage -> dispatch(logoutThunk()).
-*/
-// AsyncThunk для выхода:
-// сообщает серверу о завершении сессии и затем очищает локальное состояние.
-export const logoutThunk = createAsyncThunk('auth/logout', async (_, { rejectWithValue }) => {
-  try {
-    await authApi.logout(getRefreshToken())
-    return true
-  } catch (error) {
-    const axiosError = error as AxiosError<{ message?: string }>
-    return rejectWithValue(axiosError.response?.data?.message ?? 'Ошибка выхода из системы')
-  }
-})
+// Thunk логаута: запрос на сервер + дальнейшая очистка состояния в reducers.
+export const logoutThunk = createAsyncThunk<void, void, { rejectValue: string }>(
+  'auth/logout',
+  async (_, { rejectWithValue }) => {
+    try {
+      await authApi.logout(getRefreshToken())
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error, 'Ошибка выхода из системы'))
+    }
+  },
+)
 
-/*
-Карточка: clearAuthState
-Что делает: очищает auth-ветку RTK state и localStorage-токены.
-Почему так: единая функция исключает рассинхронизацию состояния между разными ветками logout-flow.
-Где используется: forceLogout reducer + logoutThunk fulfilled/rejected.
-*/
-// Единая функция очистки auth-состояния и токенов.
+// Общая функция полного сброса auth-state и токенов.
 function clearAuthState(state: AuthState) {
   state.accessToken = null
   state.error = null
   state.status = 'idle'
-  state.user = null
   clearAuthTokens()
 }
 
-/*
-Карточка: authSlice
-Что делает: описывает синхронные reducers и async lifecycle для login/logout.
-Почему так: createSlice концентрирует бизнес-логику состояния в одном месте.
-Где используется: подключён в store как reducer auth.
-*/
+// Главный auth slice: синхронные reducers + обработка жизненного цикла thunk'ов.
 const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    // Переключение режима формы: вход/регистрация.
+    // Переключает вкладку/режим между login и register.
     setAuthMode: (state, action: PayloadAction<AuthMode>) => {
       state.mode = action.payload
     },
-    // Принудительный логаут (например, после 401 и неудачного refresh).
+    // Принудительный выход (например, при невалидной сессии).
     forceLogout: (state) => {
       clearAuthState(state)
     },
   },
   extraReducers: (builder) => {
-    // Lifecycle обработчики thunk'ов:
-    // pending/fulfilled/rejected синхронизируют UI-статусы и ошибки авторизации.
     builder
+      // login pending: показываем загрузку и чистим старую ошибку.
       .addCase(loginThunk.pending, (state) => {
         state.error = null
         state.status = 'loading'
       })
+      // login fulfilled: сохраняем токен в store и отмечаем успешную авторизацию.
       .addCase(loginThunk.fulfilled, (state, action) => {
         state.accessToken = action.payload.accessToken
         state.error = null
         state.status = 'authenticated'
-        state.user = null
       })
+      // login rejected: сбрасываем сессию и отображаем текст ошибки.
       .addCase(loginThunk.rejected, (state, action) => {
-        state.accessToken = null
-        state.error = String(action.payload ?? action.error.message ?? 'Ошибка авторизации')
+        clearAuthState(state)
+        state.error = action.payload ?? action.error.message ?? 'Ошибка авторизации'
         state.status = 'error'
-        state.user = null
-        clearAuthTokens()
       })
+      // logout pending: очищаем только текст ошибки.
       .addCase(logoutThunk.pending, (state) => {
         state.error = null
       })
+      // logout fulfilled: успешный выход, полный сброс auth-state.
       .addCase(logoutThunk.fulfilled, (state) => {
         clearAuthState(state)
       })
+      // logout rejected: даже при ошибке API локально считаем пользователя разлогиненным.
       .addCase(logoutThunk.rejected, (state) => {
         clearAuthState(state)
       })

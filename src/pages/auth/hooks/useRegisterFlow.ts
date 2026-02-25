@@ -33,21 +33,21 @@ export interface UseRegisterFlowResult {
   setRegisterStep: (step: RegisterStep) => void
 }
 
-/*
-Карточка: useRegisterFlow
-Что делает: инкапсулирует state-машину шагов регистрации, формы RHF и таймер повторной отправки кода.
-Почему так: переносим сложную локальную логику из страницы в отдельный hook для читаемости и переиспользования.
-Где используется: /Users/artem.kalinin2503/Desktop/metering-devices/src/pages/AuthPage.tsx
-*/
 export function useRegisterFlow(t: TFunction): UseRegisterFlowResult {
   const [registerStep, setRegisterStep] = useState<RegisterStep>(1)
+
+  // Флаг "код уже отправлен": переключает UI на поле ввода кода.
   const [isCodeSent, setIsCodeSent] = useState(false)
+
+  // Таймер до повторной отправки кода.
   const [resendInSeconds, setResendInSeconds] = useState(0)
 
+  // Схемы валидации
   const registerStepOneSchema = useMemo(() => createRegisterStepOneSchema(t), [t])
   const registerStepTwoSchema = useMemo(() => createRegisterStepTwoSchema(t), [t])
   const registerStepThreeSchema = useMemo(() => createRegisterStepThreeSchema(t), [t])
 
+  // Форма шага 1: персональные данные.
   const registerStepOneForm = useForm<RegisterStepOneValues>({
     defaultValues: {
       company: '',
@@ -58,6 +58,7 @@ export function useRegisterFlow(t: TFunction): UseRegisterFlowResult {
     resolver: zodResolver(registerStepOneSchema),
   })
 
+  // Форма шага 2: контакт и код подтверждения.
   const registerStepTwoForm = useForm<RegisterStepTwoValues>({
     defaultValues: {
       contact: '',
@@ -66,6 +67,7 @@ export function useRegisterFlow(t: TFunction): UseRegisterFlowResult {
     resolver: zodResolver(registerStepTwoSchema),
   })
 
+  // Форма шага 3: пароль и подтверждение юридических чекбоксов.
   const registerStepThreeForm = useForm<RegisterStepThreeValues>({
     defaultValues: {
       password: '',
@@ -76,6 +78,7 @@ export function useRegisterFlow(t: TFunction): UseRegisterFlowResult {
     resolver: zodResolver(registerStepThreeSchema),
   })
 
+  // Обратный отсчёт кнопки "Отправить код снова".
   useEffect(() => {
     if (resendInSeconds <= 0) {
       return
@@ -90,6 +93,7 @@ export function useRegisterFlow(t: TFunction): UseRegisterFlowResult {
     }
   }, [resendInSeconds])
 
+  // Полностью сбрасывает мастер регистрации и значения всех форм.
   function resetRegisterFlow() {
     setRegisterStep(1)
     setIsCodeSent(false)
@@ -99,10 +103,12 @@ export function useRegisterFlow(t: TFunction): UseRegisterFlowResult {
     registerStepThreeForm.reset()
   }
 
+  // После валидного шага 1 переводит пользователя на шаг ввода контакта/кода.
   const onRegisterStepOneSubmit = registerStepOneForm.handleSubmit(() => {
     setRegisterStep(2)
   })
 
+  // Шаг 2: сначала "отправка кода", затем локальная проверка формата кода и переход на шаг 3.
   const onRegisterStepTwoSubmit = registerStepTwoForm.handleSubmit((values) => {
     if (!isCodeSent) {
       setIsCodeSent(true)
@@ -110,6 +116,7 @@ export function useRegisterFlow(t: TFunction): UseRegisterFlowResult {
       return
     }
 
+    // Проверяем, что код подтверждения состоит ровно из 6 цифр (возможно будет проверяться как-то иначе)
     if (!/^\d{6}$/.test(values.verificationCode ?? '')) {
       registerStepTwoForm.setError('verificationCode', {
         message: t('auth.validation.codeInvalid'),
@@ -120,6 +127,7 @@ export function useRegisterFlow(t: TFunction): UseRegisterFlowResult {
     setRegisterStep(3)
   })
 
+  // Перезапускает таймер повторной отправки, если блокировка уже снята.
   function resendCode() {
     if (resendInSeconds > 0) {
       return
@@ -128,6 +136,7 @@ export function useRegisterFlow(t: TFunction): UseRegisterFlowResult {
     setResendInSeconds(RESEND_TIMEOUT_SECONDS)
   }
 
+  // Даёт изменить контакт: очищает код и ошибки валидации кода.
   function changeContact() {
     setIsCodeSent(false)
     setResendInSeconds(0)
@@ -135,6 +144,7 @@ export function useRegisterFlow(t: TFunction): UseRegisterFlowResult {
     registerStepTwoForm.clearErrors('verificationCode')
   }
 
+  // Локализованный заголовок текущего шага.
   const registerStepTitle = t(`auth.registerFlow.stepTitle${registerStep}`)
 
   return {

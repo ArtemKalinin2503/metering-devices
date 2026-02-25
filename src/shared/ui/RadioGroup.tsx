@@ -2,7 +2,6 @@ import * as RadioGroupPrimitive from '@radix-ui/react-radio-group'
 
 import { cn } from '@/shared/lib/cn'
 
-// Описание одного варианта в группе radio-кнопок.
 export interface RadioOption {
   description?: string
   label: string
@@ -13,7 +12,6 @@ interface RadioGroupProps extends RadioGroupPrimitive.RadioGroupProps {
   options: RadioOption[]
 }
 
-// Готовая группа radio-кнопок с общим внешним видом для форм.
 export function RadioGroup({ className, options, ...props }: RadioGroupProps) {
   return (
     <RadioGroupPrimitive.Root className={cn('grid gap-2', className)} {...props}>
